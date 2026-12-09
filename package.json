@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "description": "Real-time events dashboard built with Vue 3, TypeScript and WebSockets",
+  "author": "Argiris Batralis",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"

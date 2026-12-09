@@ -146,3 +146,7 @@ mock-server/
 .github/workflows/ci.yml    # CI pipeline
 e2e/                        # Playwright tests
 ```
+
+## License
+
+[MIT](LICENSE) © Argiris Batralis
