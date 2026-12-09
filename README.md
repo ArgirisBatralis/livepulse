@@ -1,10 +1,14 @@
 # LivePulse
 
+[![CI](https://github.com/ArgirisBatralis/livepulse/actions/workflows/ci.yml/badge.svg)](https://github.com/ArgirisBatralis/livepulse/actions/workflows/ci.yml)
+
 A real-time events dashboard built with Vue 3 and TypeScript. It lists events
 from a REST API, keeps them up to date over a WebSocket connection (with
 automatic reconnection), and lets you filter events and change their status.
 A small Node mock server simulates a live schedule, so there is always
 something happening.
+
+![LivePulse dashboard showing live events, attendee trends and the activity feed](docs/screenshot.png)
 
 ## Features
 
