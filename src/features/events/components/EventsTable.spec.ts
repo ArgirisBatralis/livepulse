@@ -87,4 +87,27 @@ describe('EventsTable', () => {
     expect(delta.text()).toBe('-2');
     expect(delta.classes()).toContain('delta--down');
   });
+
+  it('draws a trend from the history, ending at the current count', () => {
+    const wrapper = mountTable({
+      events: [liveEvent, finishedEvent],
+      history: {
+        'evt-001': [
+          { at: '2026-08-27T18:30:00Z', attendees: 170 },
+          { at: '2026-08-27T18:30:02Z', attendees: 178 },
+        ],
+      },
+    });
+
+    const sparklines = wrapper.findAll('.sparkline');
+
+    expect(sparklines[0]!.attributes('aria-label')).toBe(
+      'Attendees from 170 to 184',
+    );
+    expect(sparklines[0]!.classes()).not.toContain('sparkline--muted');
+    expect(sparklines[1]!.attributes('aria-label')).toBe(
+      'Attendees steady at 96',
+    );
+    expect(sparklines[1]!.classes()).toContain('sparkline--muted');
+  });
 });

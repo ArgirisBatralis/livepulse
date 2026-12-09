@@ -21,6 +21,7 @@ const {
   connectionState,
   activity,
   attendeeDeltas,
+  attendeeHistory,
 } = storeToRefs(eventsStore);
 
 const FILTERS: { value: EventStatus | 'all'; label: string }[] = [
@@ -105,6 +106,7 @@ onMounted(() => {
           v-else
           :events="filteredEvents"
           :attendee-deltas="attendeeDeltas"
+          :history="attendeeHistory"
         />
       </section>
 

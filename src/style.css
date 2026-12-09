@@ -23,6 +23,11 @@
   --color-danger-soft: rgb(255 138 128 / 12%);
   --color-focus: #7fb4ff;
 
+  --color-chart: #29b37b;
+  --color-chart-wash: rgb(41 179 123 / 10%);
+  --color-chart-muted: #5d6b7d;
+  --color-grid: #1f2a37;
+
   --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
   --font-mono:
     'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;

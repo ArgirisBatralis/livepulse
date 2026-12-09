@@ -2,16 +2,18 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 
 import type {
+  AttendeeHistory,
   Event,
   EventActivity,
   EventSocketMessage,
   EventStatus,
 } from '../models/event.model';
-import { getEvents } from '../services/events.service';
+import { getAttendeeHistory, getEvents } from '../services/events.service';
 
 import type { WebSocketConnectionState } from '../../../api/websocket-client';
 
 export const MAX_ACTIVITY_ITEMS = 20;
+export const MAX_HISTORY_POINTS = 150;
 
 export interface AttendeeDelta {
   delta: number;
@@ -35,6 +37,7 @@ export const useEventsStore = defineStore('events', () => {
 
   const activity = ref<EventActivity[]>([]);
   const attendeeDeltas = ref<Record<string, AttendeeDelta>>({});
+  const attendeeHistory = ref<AttendeeHistory>({});
 
   let nextActivityId = 1;
   let nextDeltaSeq = 1;
@@ -74,7 +77,12 @@ export const useEventsStore = defineStore('events', () => {
     error.value = null;
 
     try {
+      const historyRequest = getAttendeeHistory().catch(
+        (): AttendeeHistory => ({}),
+      );
+
       events.value = await getEvents();
+      attendeeHistory.value = await historyRequest;
     } catch (err) {
       error.value =
         err instanceof Error ? err.message : 'Failed to load events';
@@ -119,6 +127,16 @@ export const useEventsStore = defineStore('events', () => {
     attendeeDeltas.value = {
       ...attendeeDeltas.value,
       [event.id]: { delta, seq: nextDeltaSeq++ },
+    };
+
+    const points = attendeeHistory.value[event.id] ?? [];
+
+    attendeeHistory.value = {
+      ...attendeeHistory.value,
+      [event.id]: [
+        ...points,
+        { at: new Date().toISOString(), attendees },
+      ].slice(-MAX_HISTORY_POINTS),
     };
 
     addActivity({
@@ -191,6 +209,7 @@ export const useEventsStore = defineStore('events', () => {
     connectionState,
     activity,
     attendeeDeltas,
+    attendeeHistory,
     fetchEvents,
     setStatusFilter,
     handleSocketMessage,

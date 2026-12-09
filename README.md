@@ -3,16 +3,21 @@
 A real-time events dashboard built with Vue 3 and TypeScript. It lists events
 from a REST API, keeps them up to date over a WebSocket connection (with
 automatic reconnection), and lets you filter events and change their status.
+A small Node mock server simulates a live schedule, so there is always
+something happening.
 
 ## Features
 
 - Dark "control room" dashboard: summary tiles, events table, live activity feed
-- Events list with status filters (All / Live / Upcoming / Finished)
 - Live updates over WebSocket, with the connection state in the header
+- Status changes reach every open tab instantly
+- Events move from upcoming to live to finished on their own, as their
+  scheduled times pass
+- Attendee trend sparklines per event, and an interactive attendees-over-time
+  chart (crosshair tooltip, keyboard support, data table) on the details page
 - Attendee changes flash next to the count and are logged in the activity feed
 - Automatic reconnection with exponential backoff (1s, 2s, 4s … up to 30s)
-- Event details page with status changes (`PATCH /events/:id`)
-- 404 page for unknown routes
+- Status filters (All / Live / Upcoming / Finished)
 - Responsive: on phones, table rows become stacked cards
 
 ## Tech stack
@@ -25,7 +30,8 @@ automatic reconnection), and lets you filter events and change their status.
 | State              | Pinia                                                                     |
 | Routing            | Vue Router                                                                |
 | Real-time          | Native WebSocket, wrapped in a typed reconnecting client                  |
-| Mock backend       | `json-server` (REST) and `ws` (WebSocket)                                 |
+| Charts             | Hand-built SVG components (no chart library)                              |
+| Mock backend       | Node `http` + `ws`, with a simulated event schedule                       |
 | Unit tests         | Vitest, Vue Test Utils, jsdom                                             |
 | E2E tests          | Playwright                                                                |
 | Styling            | Plain CSS with design tokens (custom properties), scoped component styles |
@@ -40,12 +46,11 @@ Requirements: Node.js 22 or newer, and npm.
 npm install
 ```
 
-The app needs the two mock servers. Run each command in its own terminal:
+Run the mock server and the app, each in its own terminal:
 
 ```bash
-npm run api   # REST API on http://localhost:3000 (data in db.json)
-npm run ws    # WebSocket server on ws://localhost:3001
-npm run dev   # App on http://localhost:5173
+npm run mock   # REST API on :3000 and WebSocket on :3001
+npm run dev    # App on http://localhost:5173
 ```
 
 The app uses these URLs by default. To point it at other servers, copy
@@ -56,13 +61,39 @@ VITE_API_BASE_URL=http://localhost:3000
 VITE_WS_URL=ws://localhost:3001
 ```
 
-> Status changes made in the app are saved to `db.json` by json-server.
+## The mock server
+
+`mock-server/` holds all state in memory and serves both the REST API and the
+WebSocket, so the two always agree. Event times are set relative to when the
+server starts: some events are live, one goes live two minutes in, another ends
+four minutes in. Restart the server to reset the schedule.
+
+| Endpoint            | Description                                            |
+| ------------------- | ------------------------------------------------------ |
+| `GET /events`       | All events                                             |
+| `GET /events/:id`   | One event (404 if unknown)                             |
+| `PATCH /events/:id` | Change `status` (`upcoming`, `live`, `finished`)       |
+| `GET /history`      | Recent attendee counts per event, for the trend charts |
+
+Every two seconds the server moves attendee counts for live events and
+registrations for upcoming ones, and switches events to live or finished when
+their start or end time passes. A manual status change holds until the next
+scheduled boundary. Ports and the tick interval can be set with `API_PORT`,
+`WS_PORT` and `TICK_MS`.
+
+WebSocket messages:
+
+```ts
+{ type: 'event.updated', data: Event }
+{ type: 'event.attendees.updated', data: { eventId: string; attendees: number } }
+```
 
 ## Scripts
 
 | Command               | What it does                                   |
 | --------------------- | ---------------------------------------------- |
 | `npm run dev`         | Start the Vite dev server                      |
+| `npm run mock`        | Start the mock REST + WebSocket server         |
 | `npm run build`       | Type-check and build for production (`dist/`)  |
 | `npm run preview`     | Serve the production build locally             |
 | `npm run typecheck`   | Type-check only                                |
@@ -74,8 +105,8 @@ VITE_WS_URL=ws://localhost:3001
 | `npm run test:e2e:ui` | Playwright in interactive UI mode              |
 
 E2E tests mock both the REST API and the WebSocket in the browser, so only the
-dev server needs to be running (Playwright starts it if it isn't). The first time, install the browser
-with `npx playwright install chromium`.
+dev server needs to be running (Playwright starts it if it isn't). The first
+time, install the browser with `npx playwright install chromium`.
 
 ## Continuous integration
 
@@ -94,30 +125,24 @@ src/
 │   └── router/             # Route definitions
 ├── features/
 │   └── events/
-│       ├── components/     # EventsTable, ActivityFeed, StatCard, StatusBadge,
+│       ├── components/     # EventsTable, ActivityFeed, AttendeesChart,
+│       │                   # AttendeeSparkline, StatCard, StatusBadge,
 │       │                   # ConnectionStatus
 │       ├── composables/    # useEventsLiveConnection (one app-wide socket)
-│       ├── models/         # Types: Event, EventStatus, socket messages
+│       ├── models/         # Types: Event, activity, history, socket messages
 │       ├── services/       # REST calls and the live WebSocket client
 │       ├── stores/         # Pinia store: events, filters, connection state,
-│       │                   # activity feed
+│       │                   # activity feed, attendee history
 │       ├── testing/        # Shared test fixtures
-│       ├── utils/          # Status labels, date formatting
+│       ├── utils/          # Status labels, date formatting, chart math
 │       └── views/          # EventsView, EventDetailsView
 ├── shared/components/      # NotFoundView
 ├── style.css               # Design tokens and shared styles
 └── main.ts
-mock-server/ws-server.cjs   # Mock WebSocket server
+mock-server/
+├── server.js               # HTTP + WebSocket server
+├── simulation.js           # Schedule, attendee changes, history
+└── seed.js                 # Demo events, timed relative to startup
 .github/workflows/ci.yml    # CI pipeline
 e2e/                        # Playwright tests
-db.json                     # Mock REST data
-```
-
-## WebSocket messages
-
-The server sends JSON messages of these shapes:
-
-```ts
-{ type: 'event.updated', data: Event }
-{ type: 'event.attendees.updated', data: { eventId: string; attendees: number } }
 ```

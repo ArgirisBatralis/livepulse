@@ -10,6 +10,7 @@ const events = [
     category: 'Technology',
     status: 'live',
     startsAt: '2026-08-27T18:30:00Z',
+    endsAt: '2026-08-27T21:00:00Z',
     location: 'Athens',
     attendees: 184,
   },
@@ -19,6 +20,7 @@ const events = [
     category: 'Technology',
     status: 'upcoming',
     startsAt: '2026-08-28T09:00:00Z',
+    endsAt: '2026-08-28T17:00:00Z',
     location: 'Thessaloniki',
     attendees: 320,
   },
@@ -28,6 +30,7 @@ const events = [
     category: 'Design',
     status: 'finished',
     startsAt: '2026-08-26T15:00:00Z',
+    endsAt: '2026-08-26T18:00:00Z',
     location: 'Patras',
     attendees: 96,
   },
@@ -41,6 +44,14 @@ test.describe('Events', () => {
 
     await page.routeWebSocket(WS, (ws) => {
       socket = ws;
+    });
+
+    await page.route(`${API}/history`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
     });
 
     await page.route(`${API}/events`, async (route) => {

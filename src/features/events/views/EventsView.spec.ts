@@ -16,6 +16,7 @@ const { getEventsMock } = vi.hoisted(() => ({
 
 vi.mock('../services/events.service', () => ({
   getEvents: getEventsMock,
+  getAttendeeHistory: () => Promise.resolve({}),
 }));
 
 function mountEventsView() {

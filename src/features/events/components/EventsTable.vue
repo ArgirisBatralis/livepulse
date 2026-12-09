@@ -1,18 +1,30 @@
 <script setup lang="ts">
-import type { Event } from '../models/event.model';
+import type { AttendeeHistory, Event } from '../models/event.model';
 import type { AttendeeDelta } from '../stores/events.store';
+import { toSeries } from '../utils/chart.utils';
 import { formatEventDate } from '../utils/event.utils';
+import AttendeeSparkline from './AttendeeSparkline.vue';
 import StatusBadge from './StatusBadge.vue';
 
-withDefaults(
+const SPARKLINE_POINTS = 30;
+
+const props = withDefaults(
   defineProps<{
     events: Event[];
     attendeeDeltas?: Record<string, AttendeeDelta>;
+    history?: AttendeeHistory;
   }>(),
   {
     attendeeDeltas: () => ({}),
+    history: () => ({}),
   },
 );
+
+function trendFor(event: Event) {
+  return toSeries(props.history[event.id] ?? [], {
+    attendees: event.attendees,
+  }).slice(-SPARKLINE_POINTS);
+}
 
 function formatDelta(delta: number): string {
   return delta > 0 ? `+${delta}` : `${delta}`;
@@ -31,6 +43,7 @@ function formatDelta(delta: number): string {
           <th scope="col">Event</th>
           <th scope="col">Location</th>
           <th scope="col">Starts (UTC)</th>
+          <th scope="col" class="col-trend">Trend</th>
           <th scope="col" class="col-attendees">Attendees</th>
         </tr>
       </thead>
@@ -59,6 +72,12 @@ function formatDelta(delta: number): string {
               formatEventDate(event.startsAt)
             }}</time>
           </td>
+          <td class="col-trend">
+            <AttendeeSparkline
+              :series="trendFor(event)"
+              :muted="event.status !== 'live'"
+            />
+          </td>
           <td class="col-attendees mono">
             {{ event.attendees }}
             <span
@@ -83,7 +102,7 @@ function formatDelta(delta: number): string {
 
 .events-table {
   width: 100%;
-  min-width: 600px;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -112,6 +131,10 @@ td:first-child {
 th:last-child,
 td:last-child {
   padding-right: 20px;
+}
+
+.col-trend {
+  width: 96px;
 }
 
 .col-attendees {
@@ -219,6 +242,10 @@ tbody tr:hover {
     display: block;
     padding: 0;
     border: 0;
+  }
+
+  .col-trend {
+    display: none;
   }
 
   .col-status {

@@ -14,7 +14,7 @@ withDefaults(
 <template>
   <div class="stat panel">
     <p class="stat__label">{{ label }}</p>
-    <p class="stat__value mono" :class="`stat__value--${tone}`">
+    <p class="stat__value" :class="`stat__value--${tone}`">
       {{ value }}
     </p>
   </div>
@@ -47,6 +47,7 @@ withDefaults(
   margin-top: 6px;
   font-size: 30px;
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 

@@ -26,13 +26,9 @@ export default defineConfigWithVueTs(
 
   {
     name: 'app/mock-server',
-    files: ['mock-server/**/*.cjs'],
+    files: ['mock-server/**/*.js'],
     languageOptions: {
-      sourceType: 'commonjs',
       globals: globals.node,
-    },
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off',
     },
   },
 

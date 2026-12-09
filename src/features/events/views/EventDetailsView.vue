@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import type { Event, EventStatus } from '../models/event.model';
 import { getEventById, updateEvent } from '../services/events.service';
 import { useEventsStore } from '../stores/events.store';
+import AttendeesChart from '../components/AttendeesChart.vue';
 import StatusBadge from '../components/StatusBadge.vue';
+import { toSeries } from '../utils/chart.utils';
 import {
   EVENT_STATUSES,
   formatEventDateLong,
@@ -35,6 +37,14 @@ const event = computed<Event | null>(() => {
     fetchedEvent.value
   );
 });
+
+const trend = computed(() =>
+  event.value
+    ? toSeries(eventsStore.attendeeHistory[event.value.id] ?? [], {
+        attendees: event.value.attendees,
+      })
+    : [],
+);
 
 let latestRequestId = 0;
 
@@ -81,11 +91,8 @@ async function changeStatus(status: EventStatus) {
   try {
     const updated = await updateEvent(event.value.id, { status });
 
-    // The REST API doesn't persist live attendee counts, so keep ours.
-    const merged = { ...updated, attendees: event.value.attendees };
-
-    fetchedEvent.value = merged;
-    eventsStore.syncEvent(merged);
+    fetchedEvent.value = updated;
+    eventsStore.syncEvent(updated);
   } catch (err) {
     updateError.value =
       err instanceof Error ? err.message : 'Failed to update event';
@@ -93,6 +100,12 @@ async function changeStatus(status: EventStatus) {
     updating.value = false;
   }
 }
+
+onMounted(() => {
+  if (eventsStore.events.length === 0) {
+    eventsStore.fetchEvents();
+  }
+});
 
 watch(
   () => route.params.id,
@@ -147,12 +160,25 @@ watch(
           </dd>
         </div>
         <div class="fact">
+          <dt>Ends</dt>
+          <dd class="mono">
+            <time :datetime="event.endsAt">{{
+              formatEventDateLong(event.endsAt)
+            }}</time>
+          </dd>
+        </div>
+        <div class="fact">
           <dt>Attendees</dt>
-          <dd class="mono fact__number" data-testid="event-attendees">
+          <dd class="fact__number" data-testid="event-attendees">
             {{ event.attendees }}
           </dd>
         </div>
       </dl>
+
+      <section class="trend" aria-labelledby="trend-heading">
+        <h2 id="trend-heading" class="panel-title">Attendees over time</h2>
+        <AttendeesChart :series="trend" />
+      </section>
 
       <section class="actions" aria-labelledby="change-status-heading">
         <h2 id="change-status-heading" class="panel-title">Change status</h2>
@@ -267,7 +293,14 @@ watch(
 .fact dd.fact__number {
   font-size: 24px;
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
+}
+
+.trend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .actions {

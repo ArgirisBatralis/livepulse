@@ -1,4 +1,8 @@
-import type { Event, UpdateEventRequest } from '../models/event.model';
+import type {
+  AttendeeHistory,
+  Event,
+  UpdateEventRequest,
+} from '../models/event.model';
 
 import { get, patch } from '../../../api/http-client';
 
@@ -15,4 +19,8 @@ export function updateEvent(
   payload: UpdateEventRequest,
 ): Promise<Event> {
   return patch<Event, UpdateEventRequest>(`/events/${id}`, payload);
+}
+
+export function getAttendeeHistory(): Promise<AttendeeHistory> {
+  return get<AttendeeHistory>('/history');
 }

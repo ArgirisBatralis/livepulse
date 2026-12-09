@@ -6,9 +6,17 @@ export interface Event {
   category: string;
   status: EventStatus;
   startsAt: string;
+  endsAt: string;
   location: string;
   attendees: number;
 }
+
+export interface AttendeePoint {
+  at: string;
+  attendees: number;
+}
+
+export type AttendeeHistory = Record<string, AttendeePoint[]>;
 
 export type EventActivity =
   | {
