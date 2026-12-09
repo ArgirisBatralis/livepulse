@@ -1,0 +1,32 @@
+{
+  "events": [
+    {
+      "id": "evt-001",
+      "title": "Frontend Architecture Meetup",
+      "category": "Technology",
+      "status": "finished",
+      "startsAt": "2026-08-27T18:30:00Z",
+      "location": "Athens",
+      "attendees": 184
+    },
+    {
+      "id": "evt-002",
+      "title": "Cloud Engineering Conference",
+      "category": "Technology",
+      "status": "upcoming",
+      "startsAt": "2026-08-28T09:00:00Z",
+      "location": "Thessaloniki",
+      "attendees": 320
+    },
+    {
+      "id": "evt-003",
+      "title": "Product Design Workshop",
+      "category": "Design",
+      "status": "finished",
+      "startsAt": "2026-08-26T15:00:00Z",
+      "location": "Patras",
+      "attendees": 96
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
