@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/ArgirisBatralis/livepulse/actions/workflows/ci.yml/badge.svg)](https://github.com/ArgirisBatralis/livepulse/actions/workflows/ci.yml)
 
+**Live demo: [livepulse-argibat.vercel.app](https://livepulse-argibat.vercel.app)**
+(runs in [demo mode](#demo-mode), with the simulation in your browser)
+
 A real-time events dashboard built with Vue 3 and TypeScript. It lists events
 from a REST API, keeps them up to date over a WebSocket connection (with
 automatic reconnection), and lets you filter events and change their status.
