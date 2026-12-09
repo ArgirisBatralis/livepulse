@@ -22,12 +22,12 @@ describe('getEventStatusLabel', () => {
 });
 
 describe('formatEventDate', () => {
-  it('formats a UTC timestamp as "day month · time"', () => {
-    expect(formatEventDate('2026-08-27T18:30:00Z')).toBe('27 Aug · 18:30');
+  it('formats a timestamp in local time as "day month · time"', () => {
+    expect(formatEventDate('2026-08-27T18:30:00Z')).toBe('27 Aug · 21:30');
   });
 
   it('pads single-digit days and hours', () => {
-    expect(formatEventDate('2026-03-05T09:05:00Z')).toBe('05 Mar · 09:05');
+    expect(formatEventDate('2026-03-05T06:05:00Z')).toBe('05 Mar · 08:05');
   });
 
   it('returns the input when it is not a valid date', () => {
@@ -36,9 +36,9 @@ describe('formatEventDate', () => {
 });
 
 describe('formatEventDateLong', () => {
-  it('includes the weekday, year and UTC marker', () => {
+  it('includes the weekday and year', () => {
     expect(formatEventDateLong('2026-08-27T18:30:00Z')).toBe(
-      'Thu, 27 Aug 2026 · 18:30 UTC',
+      'Thu, 27 Aug 2026 · 21:30',
     );
   });
 

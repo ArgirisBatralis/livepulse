@@ -40,7 +40,7 @@ describe('EventsTable', () => {
     expect(first).toContain('Frontend Architecture Meetup');
     expect(first).toContain('Technology');
     expect(first).toContain('Athens');
-    expect(first).toContain('27 Aug · 18:30');
+    expect(first).toContain('27 Aug · 21:30');
     expect(first).toContain('184');
   });
 

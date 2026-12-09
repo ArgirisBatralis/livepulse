@@ -81,7 +81,7 @@ describe('EventDetailsView', () => {
       'Athens',
     );
     expect(wrapper.find('[data-testid="event-attendees"]').text()).toBe('184');
-    expect(wrapper.text()).toContain('Thu, 27 Aug 2026 · 18:30 UTC');
+    expect(wrapper.text()).toContain('Thu, 27 Aug 2026 · 21:30');
   });
 
   it('marks the current status and disables its button', async () => {
@@ -192,7 +192,7 @@ describe('EventDetailsView', () => {
 
     const { wrapper } = await mountAt('/events/evt-001');
 
-    expect(wrapper.text()).toContain('Thu, 27 Aug 2026 · 21:00 UTC');
+    expect(wrapper.text()).toContain('Fri, 28 Aug 2026 · 00:00');
     expect(wrapper.text()).toContain('Attendees over time');
     expect(wrapper.findAll('.chart__table tbody tr')).toHaveLength(2);
   });

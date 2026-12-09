@@ -42,7 +42,7 @@ function formatDelta(delta: number): string {
           <th scope="col" class="col-status">Status</th>
           <th scope="col">Event</th>
           <th scope="col">Location</th>
-          <th scope="col">Starts (UTC)</th>
+          <th scope="col">Starts</th>
           <th scope="col" class="col-trend">Trend</th>
           <th scope="col" class="col-attendees">Attendees</th>
         </tr>

@@ -16,6 +16,9 @@ export default defineConfig({
 
   test: {
     environment: 'jsdom',
+    env: {
+      TZ: 'Europe/Athens',
+    },
     globals: true,
 
     exclude: [...configDefaults.exclude, 'e2e/**'],

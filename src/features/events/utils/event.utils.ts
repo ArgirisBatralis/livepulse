@@ -17,7 +17,7 @@ export function getEventStatusLabel(status: EventStatus): string {
   }
 }
 
-const utcDateParts = new Intl.DateTimeFormat('en-GB', {
+const localDateParts = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short',
   day: '2-digit',
   month: 'short',
@@ -25,7 +25,6 @@ const utcDateParts = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
-  timeZone: 'UTC',
 });
 
 const localTime = new Intl.DateTimeFormat('en-GB', {
@@ -35,7 +34,7 @@ const localTime = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-function getUtcParts(iso: string) {
+function getLocalParts(iso: string) {
   const date = new Date(iso);
 
   if (Number.isNaN(date.getTime())) {
@@ -43,7 +42,7 @@ function getUtcParts(iso: string) {
   }
 
   const parts = Object.fromEntries(
-    utcDateParts.formatToParts(date).map((part) => [part.type, part.value]),
+    localDateParts.formatToParts(date).map((part) => [part.type, part.value]),
   );
 
   return {
@@ -56,16 +55,16 @@ function getUtcParts(iso: string) {
 }
 
 export function formatEventDate(iso: string): string {
-  const parts = getUtcParts(iso);
+  const parts = getLocalParts(iso);
 
   return parts ? `${parts.day} ${parts.month} · ${parts.time}` : iso;
 }
 
 export function formatEventDateLong(iso: string): string {
-  const parts = getUtcParts(iso);
+  const parts = getLocalParts(iso);
 
   return parts
-    ? `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year} · ${parts.time} UTC`
+    ? `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year} · ${parts.time}`
     : iso;
 }
 
