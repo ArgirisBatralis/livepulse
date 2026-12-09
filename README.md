@@ -92,21 +92,39 @@ WebSocket messages:
 { type: 'event.attendees.updated', data: { eventId: string; attendees: number } }
 ```
 
+## Demo mode
+
+The hosted demo has no server. It is built with `npm run build:demo`, which
+loads `.env.demo` (`VITE_DEMO_MODE=true`). In this mode the app runs the same
+simulation as `mock-server/` inside the browser, and the services read from it
+instead of calling the REST API and WebSocket. Everything else (store,
+components, charts) is unchanged. Each visitor gets their own simulation, so
+status changes are not shared between tabs. To try it locally:
+
+```bash
+npm run preview:demo   # Demo build on http://localhost:4173
+```
+
+`vercel.json` holds the deploy settings: the demo build command and a rewrite
+so that deep links such as `/events/evt-001` load the app.
+
 ## Scripts
 
-| Command               | What it does                                   |
-| --------------------- | ---------------------------------------------- |
-| `npm run dev`         | Start the Vite dev server                      |
-| `npm run mock`        | Start the mock REST + WebSocket server         |
-| `npm run build`       | Type-check and build for production (`dist/`)  |
-| `npm run preview`     | Serve the production build locally             |
-| `npm run typecheck`   | Type-check only                                |
-| `npm run lint`        | Lint with ESLint (`lint:fix` to auto-fix)      |
-| `npm run format`      | Format with Prettier (`format:check` to check) |
-| `npm test`            | Unit tests in watch mode                       |
-| `npm run test:run`    | Unit tests, single run                         |
-| `npm run test:e2e`    | Playwright end-to-end tests                    |
-| `npm run test:e2e:ui` | Playwright in interactive UI mode              |
+| Command                | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `npm run dev`          | Start the Vite dev server                      |
+| `npm run mock`         | Start the mock REST + WebSocket server         |
+| `npm run build`        | Type-check and build for production (`dist/`)  |
+| `npm run preview`      | Serve the production build locally             |
+| `npm run build:demo`   | Build the serverless demo (see Demo mode)      |
+| `npm run preview:demo` | Build and serve the demo locally               |
+| `npm run typecheck`    | Type-check only                                |
+| `npm run lint`         | Lint with ESLint (`lint:fix` to auto-fix)      |
+| `npm run format`       | Format with Prettier (`format:check` to check) |
+| `npm test`             | Unit tests in watch mode                       |
+| `npm run test:run`     | Unit tests, single run                         |
+| `npm run test:e2e`     | Playwright end-to-end tests                    |
+| `npm run test:e2e:ui`  | Playwright in interactive UI mode              |
 
 E2E tests mock both the REST API and the WebSocket in the browser, so only the
 dev server needs to be running (Playwright starts it if it isn't). The first
@@ -124,7 +142,7 @@ build and the Playwright end-to-end tests.
 src/
 ├── api/                    # Generic HTTP and WebSocket clients
 ├── app/
-│   ├── config.ts           # API and WebSocket URLs (env, with defaults)
+│   ├── config.ts           # API/WebSocket URLs and demo flag (env, with defaults)
 │   ├── layout/             # AppHeader
 │   └── router/             # Route definitions
 ├── features/
@@ -140,13 +158,15 @@ src/
 │       ├── testing/        # Shared test fixtures
 │       ├── utils/          # Status labels, date formatting, chart math
 │       └── views/          # EventsView, EventDetailsView
+├── demo/                   # In-browser backend for the hosted demo
 ├── shared/components/      # NotFoundView
 ├── style.css               # Design tokens and shared styles
 └── main.ts
 mock-server/
 ├── server.js               # HTTP + WebSocket server
 ├── simulation.js           # Schedule, attendee changes, history
-└── seed.js                 # Demo events, timed relative to startup
+├── seed.js                 # Demo events, timed relative to startup
+└── *.d.ts                  # Types, so the demo can reuse the simulation
 .github/workflows/ci.yml    # CI pipeline
 e2e/                        # Playwright tests
 ```

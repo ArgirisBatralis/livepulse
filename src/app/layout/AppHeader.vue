@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 
-import { WS_URL } from '../config';
+import { DEMO_MODE, WS_URL } from '../config';
 import ConnectionStatus from '../../features/events/components/ConnectionStatus.vue';
 import { useEventsStore } from '../../features/events/stores/events.store';
 
@@ -28,7 +28,10 @@ const { connectionState } = storeToRefs(useEventsStore());
         LivePulse
       </RouterLink>
 
-      <ConnectionStatus :state="connectionState" :url="WS_URL" />
+      <ConnectionStatus
+        :state="connectionState"
+        :url="DEMO_MODE ? 'in-browser demo' : WS_URL"
+      />
     </div>
   </header>
 </template>

@@ -5,22 +5,40 @@ import type {
 } from '../models/event.model';
 
 import { get, patch } from '../../../api/http-client';
+import { DEMO_MODE } from '../../../app/config';
+import { getDemoBackend } from '../../../demo/demo-backend';
 
-export function getEvents(): Promise<Event[]> {
+export async function getEvents(): Promise<Event[]> {
+  if (DEMO_MODE) {
+    return getDemoBackend().getEvents();
+  }
+
   return get<Event[]>('/events');
 }
 
-export function getEventById(id: string): Promise<Event> {
+export async function getEventById(id: string): Promise<Event> {
+  if (DEMO_MODE) {
+    return getDemoBackend().getEvent(id);
+  }
+
   return get<Event>(`/events/${id}`);
 }
 
-export function updateEvent(
+export async function updateEvent(
   id: string,
   payload: UpdateEventRequest,
 ): Promise<Event> {
+  if (DEMO_MODE) {
+    return getDemoBackend().setStatus(id, payload.status);
+  }
+
   return patch<Event, UpdateEventRequest>(`/events/${id}`, payload);
 }
 
-export function getAttendeeHistory(): Promise<AttendeeHistory> {
+export async function getAttendeeHistory(): Promise<AttendeeHistory> {
+  if (DEMO_MODE) {
+    return getDemoBackend().getHistory();
+  }
+
   return get<AttendeeHistory>('/history');
 }
